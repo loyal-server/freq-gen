@@ -11,6 +11,9 @@ const local = (): Preset[] => {
   return Array.isArray(all) ? all.map((p) => ({ id: String(p.id), name: String(p.name), note: "", settings: tidy(p.settings) })) : [];
 };
 
+// `crypto.randomUUID` is only there over HTTPS and on localhost, and a static page may be on neither.
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
 export const mine = signal<Preset[]>([]);
 /** Presets saved before signing in, which can be copied to the account. */
 export const guest = signal<Preset[]>([]);
@@ -51,7 +54,7 @@ export function save(name: string) {
   return attempt(async () => {
     if (user.value) return call("presets.save", { name, ...settings.value });
     const others = local().filter((p) => p.name.toLowerCase() !== name.toLowerCase());
-    store(KEY, [...others, { id: crypto.randomUUID(), name, note: "", settings: settings.value }]);
+    store(KEY, [...others, { id: newId(), name, note: "", settings: settings.value }]);
   });
 }
 

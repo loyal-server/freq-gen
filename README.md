@@ -15,6 +15,14 @@ make test-freq
 It works without signing in, with presets kept in the browser. Signing in keeps them on the server,
 offers to copy the ones from before, and lets agents reach your device.
 
+It also runs with no server at all, as guest only, with nothing to sign in to:
+
+```sh
+make static-freq  # build it as static files and serve them
+```
+
+The files are in `dist/static/`, and any web server can serve them, at any address.
+
 ## Modes
 
 | Mode | What the dialed frequency is |

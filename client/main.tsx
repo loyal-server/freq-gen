@@ -1,14 +1,15 @@
 import { render } from "preact";
 import { useSignal } from "@preact/signals";
 import { useEffect } from "preact/hooks";
-import { getUser, signIn, signOut } from "loyal-server/client";
+import { getUser, isStatic, signIn, signOut } from "loyal-server/client";
 import { Controls } from "./views.tsx";
 import { startPresets } from "./presets.ts";
 import { user } from "./state.ts";
 import { startSync } from "./sync.ts";
 
 function Account() {
-  if (user.value === undefined) return null;
+  // A static page has no accounts: everything is kept in this browser.
+  if (isStatic || user.value === undefined) return null;
   if (!user.value) {
     return (
       <button type="button" class="key" id="sign-in" onClick={() => signIn()}>
