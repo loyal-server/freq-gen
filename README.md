@@ -1,0 +1,58 @@
+# freq
+
+A frequency synthesizer that looks like a bench instrument, and an example app for loyal-server.
+Dial any frequency from 0.01 to 9999.99 Hz in steps of 0.01, choose how to hear it, and keep the
+settings you like as presets. A connected AI agent can manage your presets and tune your device.
+
+It makes sound, and only sound. It does not make an electromagnetic field, it is not a medical
+device, and it claims no health effect. Preset notes say what a number is *associated with*.
+
+```sh
+make dev-freq     # from the repository's root; sign in with one click
+make test-freq
+```
+
+It works without signing in, with presets kept in the browser. Signing in keeps them on the server,
+offers to copy the ones from before, and lets agents reach your device.
+
+## Modes
+
+| Mode | What the dialed frequency is |
+|---|---|
+| Tone | The pitch itself. Below 20 Hz it cannot be heard |
+| Pulse | The rate at which a carrier is switched on and off (isochronic) |
+| AM | The rate at which a carrier swells |
+| Binaural | The difference between the tones in the two ears. Needs headphones |
+| Monaural | The difference between two tones that are mixed |
+
+The waveform, carrier, depth, duty, softness, added harmonics, balance, fade and session timer shape
+the sound. A warning shows when a rate is too fast for its mode to do what it says.
+
+## The code
+
+| | |
+|---|---|
+| `shared/settings.ts` | What the device is set to, its ranges, and the sums. The page, endpoints and tests use it |
+| `shared/presets.ts` | The built-in presets |
+| `client/engine/audio.ts` | The sound, with native Web Audio. `buildVoice` also works offline, to measure it |
+| `client/state.ts`, `sync.ts`, `presets.ts` | The page's settings, remote control, and presets |
+| `client/components/` | The readout, dial, knobs, keys and screens |
+
+## Agent tools
+
+`presets.list`, `presets.save`, `presets.delete`, `device.get` and `device.set`, with the scopes
+`freq:read` and `freq:write`. `device.set` changes an open page within about a second, and can stop
+the sound. It cannot start it or change the volume, which stay with the person at the device.
+
+## Safety in the design
+
+Nothing plays until Power is pressed. Volume starts low, stays in the browser, and passes a limiter.
+Starts, stops and changes are faded. The pulse lamp follows rates of 2 Hz or less only, and the
+oscilloscope moves at half a turn a second at most, so that nothing on the screen flashes quickly.
+Both hold still for those who ask their system for less motion.
+
+## Limits
+
+- A phone may stop web audio when its screen locks, and an iPhone's silent switch can mute it.
+- Small speakers cannot play low pitches. Use headphones for a carrier below about 150 Hz.
+- Open sign-up needs email in production: `SMTP_URL` and `MAIL_FROM`.

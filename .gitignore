@@ -1,0 +1,4 @@
+/dist/
+/.loyal-server/
+/.data/
+/.env
