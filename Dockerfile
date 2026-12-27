@@ -2,15 +2,15 @@
 # no package manager. Build the program first, for the system that runs Docker:
 #
 #   loyal-server build --target linux-x64      (or linux-arm64)
-#   docker build -t freq .
-#   docker run -d --name freq --restart unless-stopped \
-#     -p 3000:3000 -p 127.0.0.1:3001:3001 -v freq-data:/data \
-#     -e PUBLIC_URL=https://freq.example freq
+#   docker build -t freq-gen .
+#   docker run -d --name freq-gen --restart unless-stopped \
+#     -p 3000:3000 -p 127.0.0.1:3001:3001 -v freq-gen-data:/data \
+#     -e PUBLIC_URL=https://freq-gen.example freq-gen
 #
-# The data stays in the volume freq-data. The dashboard is only for this
+# The data stays in the volume freq-gen-data. The dashboard is only for this
 # machine, as without Docker. Commands for the running app:
 #
-#   docker exec freq /app/server users
+#   docker exec freq-gen /app/server users
 #
 # For an x64 server, on a Mac with Apple silicon, add --platform linux/amd64 to
 # docker build.

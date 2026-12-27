@@ -1,7 +1,7 @@
 import { defineApp, schema } from "loyal-server";
 
 export default defineApp({
-  name: "freq",
+  name: "freq-gen",
   version: "0.1.0",
   roles: ["listener"],
   signIn: { signUp: "open", password: true, passkeys: true, tokens: true },

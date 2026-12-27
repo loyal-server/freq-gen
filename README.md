@@ -1,15 +1,18 @@
-# freq
+# freq-gen
 
-A frequency synthesizer that looks like a bench instrument, and an example app for loyal-server.
+A frequency synthesizer that looks like a bench instrument, built on
+[loyal-server](https://github.com/loyal-server/loyal-server).
 Dial any frequency from 0.01 to 9999.99 Hz in steps of 0.01, choose how to hear it, and keep the
 settings you like as presets. A connected AI agent can manage your presets and tune your device.
 
 It makes sound, and only sound. It does not make an electromagnetic field, it is not a medical
 device, and it claims no health effect. Preset notes say what a number is *associated with*.
 
+With the `loyal-server` CLI installed:
+
 ```sh
-make dev-freq     # from the repository's root; sign in with one click
-make test-freq
+loyal-server dev      # sign in with one click
+loyal-server test
 ```
 
 It works without signing in, with presets kept in the browser. Signing in keeps them on the server,
@@ -18,7 +21,7 @@ offers to copy the ones from before, and lets agents reach your device.
 It also runs with no server at all, as guest only, with nothing to sign in to:
 
 ```sh
-make static-freq  # build it as static files and serve them
+loyal-server build --static
 ```
 
 The files are in `dist/static/`, and any web server can serve them, at any address.
@@ -64,3 +67,9 @@ Both hold still for those who ask their system for less motion.
 - A phone may stop web audio when its screen locks, and an iPhone's silent switch can mute it.
 - Small speakers cannot play low pitches. Use headphones for a carrier below about 150 Hz.
 - Open sign-up needs email in production: `SMTP_URL` and `MAIL_FROM`.
+
+What is next is in [pre.plan.md](pre.plan.md).
+
+## License
+
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice.
