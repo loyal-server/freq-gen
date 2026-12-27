@@ -1,0 +1,50 @@
+name: Test
+
+# Checks and tests the app with a loyal-server built from source.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The commit of loyal-server to build. Change it to take up a newer one.
+  LOYAL_SERVER_REF: eb993434bc4c2b970fb068d2737283cd7a4a5f5e
+  # Debug information makes linking run out of memory.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: loyal-server/loyal-server
+          ref: ${{ env.LOYAL_SERVER_REF }}
+          path: loyal-server
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            loyal-server/target
+          key: loyal-server-${{ runner.os }}-${{ env.LOYAL_SERVER_REF }}
+      # The CLI finds its runtimes next to it.
+      - run: cargo build --workspace --locked
+        working-directory: loyal-server
+      - run: echo "$GITHUB_WORKSPACE/loyal-server/target/debug" >>"$GITHUB_PATH"
+      - run: loyal-server check
+        working-directory: app
+      - run: loyal-server test
+        working-directory: app
+      - run: loyal-server build --static
+        working-directory: app
