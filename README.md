@@ -1,5 +1,7 @@
 # freq-gen
 
+[Try it in your browser](https://loyal-server.github.io/freq-gen/): no sign-in, and your work stays in the browser.
+
 A frequency synthesizer that looks like a bench instrument, built on
 [loyal-server](https://github.com/loyal-server/loyal-server).
 Dial any frequency from 0.01 to 9999.99 Hz in steps of 0.01, choose how to hear it, and keep the
