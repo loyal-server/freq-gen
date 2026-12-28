@@ -113,12 +113,31 @@ export function buildRig(ctx: BaseAudioContext) {
   split.connect(left, 0).connect(merge, 0, 0);
   split.connect(right, 1).connect(merge, 0, 1);
 
+  // Movement from side to side, for programs: a slow oscillator that turns one side down as the
+  // other comes up. It runs on the audio clock, so a background tab does not make it stutter.
+  const sides = ctx.createChannelSplitter(2);
+  const swayLeft = ctx.createGain();
+  const swayRight = ctx.createGain();
+  const swayed = ctx.createChannelMerger(2);
+  const sway = ctx.createOscillator();
+  const toLeft = new GainNode(ctx, { gain: 0 });
+  const toRight = new GainNode(ctx, { gain: 0 });
+  sway.connect(toLeft).connect(swayLeft.gain);
+  sway.connect(toRight).connect(swayRight.gain);
+  sway.start();
+  merge.connect(sides);
+  sides.connect(swayLeft, 0).connect(swayed, 0, 0);
+  sides.connect(swayRight, 1).connect(swayed, 0, 1);
+
+  /** A program's share of the volume: never more than all of it. */
+  const strength = ctx.createGain();
+
   const volume = ctx.createGain();
   const fader = ctx.createGain();
   const timer = ctx.createGain();
   fader.gain.value = 0;
   const limiter = new DynamicsCompressorNode(ctx, { threshold: -3, knee: 0, ratio: 20, attack: 0.003, release: 0.25 });
-  merge.connect(volume).connect(fader).connect(timer).connect(limiter).connect(ctx.destination);
+  swayed.connect(strength).connect(volume).connect(fader).connect(timer).connect(limiter).connect(ctx.destination);
 
   const spectrum = new AnalyserNode(ctx, { fftSize: 16384, smoothingTimeConstant: 0.7 });
   const ears = ctx.createChannelSplitter(2);
@@ -128,7 +147,20 @@ export function buildRig(ctx: BaseAudioContext) {
   ears.connect(meters[0], 0);
   ears.connect(meters[1], 1);
 
-  return { input, left, right, volume, fader, timer, spectrum, meters };
+  /** Set a program's strength, and the seconds of one round from side to side (0: still). */
+  function body(share: number, period: number, smoothing = 0.3) {
+    const t = ctx.currentTime;
+    const move = (param: AudioParam, to: number) => (smoothing ? param.setTargetAtTime(to, t, smoothing) : param.setValueAtTime(to, t));
+    const depth = period > 0 ? 1 : 0;
+    move(strength.gain, Math.min(1, Math.max(0, share)));
+    move(swayLeft.gain, 1 - depth / 2);
+    move(swayRight.gain, 1 - depth / 2);
+    move(toLeft.gain, -depth / 2);
+    move(toRight.gain, depth / 2);
+    if (period > 0) move(sway.frequency, 1 / period);
+  }
+
+  return { input, left, right, volume, fader, timer, spectrum, meters, body };
 }
 
 /** Move a gain from where it is now to a value, over some seconds. */
@@ -142,6 +174,9 @@ function ramp(ctx: BaseAudioContext, param: AudioParam, to: number, seconds: num
 
 export type Power = "off" | "on" | "stopping";
 
+/** A program's session: how long it lasts, and how it begins. */
+export type Session = { seconds: number; strength: number; sway: number };
+
 export function createEngine(onPower: (power: Power) => void) {
   let ctx: AudioContext | undefined;
   let rig: ReturnType<typeof buildRig> | undefined;
@@ -153,6 +188,8 @@ export function createEngine(onPower: (power: Power) => void) {
   /** When the session timer ends, on the audio clock. */
   let endsAt: number | undefined;
   let timerMinutes = 0;
+  /** Set while a program plays: it has its own length, and the session timer is left alone. */
+  let session: { startedAt: number } | undefined;
 
   const set = (next: Power) => {
     power = next;
@@ -160,14 +197,14 @@ export function createEngine(onPower: (power: Power) => void) {
   };
 
   // The end of the session is scheduled on the audio clock, which a background tab does not slow.
-  function schedule(s: Settings) {
+  function schedule(s: Settings, seconds = s.timer * 60) {
     if (!ctx || !rig) return;
     const t = ctx.currentTime;
     const gain = rig.timer.gain;
     gain.cancelScheduledValues(t);
     gain.setValueAtTime(1, t);
     timerMinutes = s.timer;
-    endsAt = s.timer ? t + s.timer * 60 : undefined;
+    endsAt = seconds ? t + seconds : undefined;
     if (endsAt === undefined) return;
     gain.setValueAtTime(1, endsAt - Math.max(RAMP, s.fade));
     gain.linearRampToValueAtTime(0, endsAt);
@@ -183,11 +220,11 @@ export function createEngine(onPower: (power: Power) => void) {
       voice.end();
       voice = buildVoice(ctx, s, rig.input);
     }
-    if (s.timer !== timerMinutes) schedule(s);
+    if (!session && s.timer !== timerMinutes) schedule(s);
   }
 
   /** Must be called from a click or a key, or the browser keeps it silent. */
-  async function start(s: Settings) {
+  async function start(s: Settings, program?: Session) {
     current = s;
     clearTimeout(stopping);
     if (!ctx) {
@@ -196,7 +233,11 @@ export function createEngine(onPower: (power: Power) => void) {
       rig.volume.gain.value = loudness(level);
     }
     const resumed = ctx.resume();
-    if (power === "off") schedule(s);
+    if (power === "off") {
+      session = program && { startedAt: ctx.currentTime };
+      rig!.body(program?.strength ?? 1, program?.sway ?? 0, 0);
+      schedule(s, program?.seconds);
+    }
     voice ??= buildVoice(ctx, s, rig!.input);
     apply(s);
     ramp(ctx, rig!.fader.gain, 1, s.fade);
@@ -213,6 +254,9 @@ export function createEngine(onPower: (power: Power) => void) {
       voice?.end();
       voice = undefined;
       endsAt = undefined;
+      session = undefined;
+      // Only now that it is silent: sooner, and a program's strength would jump up as it fades.
+      rig?.body(1, 0, 0);
       set("off");
       setTimeout(() => power === "off" && ctx?.suspend(), RAMP * 2000);
     }, seconds * 1000 + 50);
@@ -226,6 +270,11 @@ export function createEngine(onPower: (power: Power) => void) {
     start,
     stop,
     apply,
+    body(strength: number, sway: number) {
+      rig?.body(strength, sway);
+    },
+    /** Seconds since the program began, on the audio clock. */
+    elapsed: () => (ctx && session ? ctx.currentTime - session.startedAt : 0),
     volume(v: number) {
       level = v;
       if (ctx && rig) rig.volume.gain.setTargetAtTime(loudness(v), ctx.currentTime, 0.03);

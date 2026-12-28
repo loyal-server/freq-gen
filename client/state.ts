@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { getUser } from "loyal-server/client";
+import type { Program } from "../shared/programs.ts";
 import { fromCenti, RANGES, tidy, toCenti, type Settings } from "../shared/settings.ts";
 import { createEngine, type Power } from "./engine/audio.ts";
 
@@ -24,7 +25,18 @@ export const place = signal(3);
 /** The amount, in hundredths, of one step of the selected digit. */
 export const unit = () => 10 ** (5 - place.value);
 
-export const engine = createEngine((next) => (power.value = next));
+/** The program that is playing. While there is one, the device is not tuned by hand or by agents. */
+export const running = signal<Program | undefined>(undefined);
+/** The settings to go back to when the program ends. */
+let held: Settings | undefined;
+
+export const engine = createEngine((next) => {
+  power.value = next;
+  if (next === "off" && running.value) {
+    running.value = undefined;
+    adopt(held!);
+  }
+});
 engine.volume(volume.value);
 
 let changed: (patch: Partial<Settings>) => void = () => {};
@@ -33,6 +45,10 @@ export const onChange = (listener: typeof changed) => (changed = listener);
 
 /** Show and sound these settings. */
 export function adopt(next: Settings) {
+  if (running.value) {
+    held = next;
+    return;
+  }
   settings.value = next;
   store("freq.settings", next);
   engine.apply(next);
@@ -40,6 +56,7 @@ export function adopt(next: Settings) {
 
 /** A change made here. */
 export function change(patch: Partial<Settings>) {
+  if (running.value) return;
   const next = tidy(patch, settings.value);
   adopt(next);
   changed(Object.fromEntries(Object.keys(patch).map((key) => [key, next[key as keyof Settings]])));
@@ -57,7 +74,14 @@ export function setVolume(next: number) {
   engine.volume(next);
 }
 
+/** Hand the device to a program. Its settings are shown and sounded, never stored or sent. */
+export function lend(program: Program) {
+  held = settings.value;
+  running.value = program;
+}
+
 export function togglePower() {
-  if (power.value === "on") engine.stop();
+  // A program that is fading out is left to finish.
+  if (power.value === "on" || running.value) engine.stop();
   else void engine.start(settings.value);
 }

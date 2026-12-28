@@ -52,6 +52,12 @@ function App() {
           Listen quietly. Do not use it while driving or using machines. If you have epilepsy or are prone to seizures,
           ask a doctor before listening to pulsed or beating sounds, and stop if you feel unwell.
         </p>
+        <p>
+          A speaker or transducer held on the body is felt as well as heard. Do not use one if you have a pacemaker or
+          another implanted device, and keep its magnets away from anybody who does. Keep it off injuries, recent surgery
+          and anywhere there is or may be a blood clot, and off the belly and lower back in pregnancy. Stop if it hurts,
+          goes numb or gets hot.
+        </p>
         <p>On a phone, sound may stop when the screen locks, and an iPhone's silent switch can mute it.</p>
       </details>
     </main>

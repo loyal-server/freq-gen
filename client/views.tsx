@@ -5,10 +5,11 @@ import { Knob } from "./components/Knob.tsx";
 import { ModeKeys, Synth } from "./components/Controls.tsx";
 import { Meters } from "./components/Meters.tsx";
 import { Presets } from "./components/Presets.tsx";
+import { Programs } from "./components/Programs.tsx";
 import { Readout } from "./components/Readout.tsx";
 import { Scope } from "./components/Scope.tsx";
 import { Spectrum } from "./components/Spectrum.tsx";
-import { engine, power, setVolume, settings, togglePower, volume } from "./state.ts";
+import { engine, power, running, setVolume, settings, togglePower, volume } from "./state.ts";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
@@ -37,15 +38,17 @@ const TABS = [
   ["tune", "Tune"],
   ["synth", "Synth"],
   ["presets", "Presets"],
+  ["programs", "Programs"],
 ] as const;
 
 /** The front of the device. On a narrow screen one part of the lower half shows at a time. */
 export function Controls() {
   const tab = useSignal<(typeof TABS)[number][0]>("tune");
+  const locked = running.value !== undefined;
   return (
     <>
       <section class="top" aria-label="Frequency">
-        <Readout />
+        <Readout locked={locked} />
         <div class="output">
           <PowerKey />
           <Knob big label="Volume" value={volume.value} min={0} max={1} step={0.01} reset={0.3} text={`${Math.round(volume.value * 100)}%`} onChange={setVolume} />
@@ -64,15 +67,18 @@ export function Controls() {
         ))}
       </nav>
       <div class="deck" data-tab={tab.value}>
-        <section class="pane tune" aria-label="Tuning">
+        <section class="pane tune" aria-label="Tuning" inert={locked}>
           <Dial />
           <ModeKeys />
         </section>
-        <section class="pane synthesis" aria-label="Synthesis">
+        <section class="pane synthesis" aria-label="Synthesis" inert={locked}>
           <Synth />
         </section>
-        <section class="pane memory" aria-label="Presets">
+        <section class="pane memory" aria-label="Presets" inert={locked}>
           <Presets />
+        </section>
+        <section class="pane sessions" aria-label="Programs">
+          <Programs />
         </section>
       </div>
     </>

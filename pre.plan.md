@@ -5,18 +5,25 @@ plays and their AI agent can help run.
 
 ## Where it stands
 
-Built and working: five modes, presets, guest mode, static build, and agent tools. See the
+Built and working: five modes, presets, programs, guest mode, static build, and agent tools. See the
 [README](README.md).
+
+## Decided
+
+- It is first for sessions felt on the body, through two small speakers as a stereo pair, or later a
+  mono amplifier with a tactile transducer. Neither has been tried yet.
+- Programs are timed steps with sweeps: Speaker check, Unwind, Massage, Wake up and Focus, and the
+  person's own, kept in the browser.
 
 ## Ideas for what is next
 
 Proposals, none decided.
 
-- **Sequences:** timed steps and sweeps (from one frequency to another over N minutes), saved like presets.
+- **Programs on the account:** save them on the server, as presets are.
 - **Layers:** two or more voices at once, each with its own mode and level.
 - **Export:** render a session to a WAV file in the browser.
 - **Sharing:** a link that opens the device with given settings, without starting sound.
-- **Agent:** tools to build and save a sequence.
+- **Agent:** tools to build and save a program. Starting one stays with the person.
 
 ## Limits to keep
 
@@ -26,4 +33,4 @@ Proposals, none decided.
 
 ## Open questions
 
-- Who is it for first: audio testing, tuning, or relaxation sessions? It decides which idea comes first.
+- What the speakers can reproduce: run Speaker check, then revisit the built-in pitches and strengths.

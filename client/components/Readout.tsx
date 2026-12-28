@@ -28,7 +28,7 @@ const focusDigit = (i: number) => document.getElementById(`digit-${i}`)?.focus()
 const select = (i: number) => (place.value = Math.min(5, Math.max(0, i)));
 
 /** The frequency in lit digits. Choose a digit, then step it, turn the dial, or type over it. */
-export function Readout() {
+export function Readout({ locked }: { locked: boolean }) {
   const typed = useSignal("");
   const bad = useSignal(false);
   const centi = toCenti(settings.value.frequency);
@@ -52,7 +52,7 @@ export function Readout() {
   };
 
   return (
-    <div class="readout">
+    <div class="readout" inert={locked}>
       <div class="digits" role="group" aria-label={`Frequency ${settings.value.frequency} hertz`}>
         {digits.map((value, i) => (
           <>

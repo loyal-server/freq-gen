@@ -41,14 +41,34 @@ The files are in `dist/static/`, and any web server can serve them, at any addre
 The waveform, carrier, depth, duty, softness, added harmonics, balance, fade and session timer shape
 the sound. A warning shows when a rate is too fast for its mode to do what it says.
 
+## Programs: sessions for the body
+
+A program plays timed steps by itself, for a speaker or a tactile transducer held on the body.
+Five come with it (Speaker check, Unwind, Massage, Wake up, Focus), and you can copy them or write
+your own, which are kept in this browser. A program starts only from a button. Its strength can
+only turn down from your Volume, and tuning is locked while it plays.
+
+1. Set the Volume low and run **Speaker check**. It tries the left side, the right side, then a tone
+   rising from 20 to 200 Hz. Note the lowest pitch you can feel in the readout.
+2. Set **Body pitch** to that or a little above. The built-in programs move their pitches to it.
+3. With a single amplifier, switch on **One output (mono)**.
+
+For a subwoofer amplifier and a transducer: match the transducer's impedance and power rating to
+the amplifier, turn the amplifier's low-pass filter to its highest, and start with its gain low.
+
+**On the body:** do not use one with a pacemaker or another implanted device, and keep its magnets
+away from anybody who has one. Keep it off injuries, recent surgery and anywhere there is or may be
+a blood clot, and off the belly and lower back in pregnancy. Stop if it hurts, goes numb or gets hot.
+
 ## The code
 
 | | |
 |---|---|
 | `shared/settings.ts` | What the device is set to, its ranges, and the sums. The page, endpoints and tests use it |
 | `shared/presets.ts` | The built-in presets |
+| `shared/programs.ts` | Programs: the built-in ones, and what the device does at each moment |
 | `client/engine/audio.ts` | The sound, with native Web Audio. `buildVoice` also works offline, to measure it |
-| `client/state.ts`, `sync.ts`, `presets.ts` | The page's settings, remote control, and presets |
+| `client/state.ts`, `sync.ts`, `presets.ts`, `programs.ts` | The page's settings, remote control, presets and programs |
 | `client/components/` | The readout, dial, knobs, keys and screens |
 
 ## Agent tools
