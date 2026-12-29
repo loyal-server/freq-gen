@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { useSignal } from "@preact/signals";
 import { useEffect } from "preact/hooks";
-import { getUser, isStatic, signIn, signOut } from "loyal-server/client";
+import { getTheme, getUser, isStatic, setTheme, signIn, signOut } from "loyal-server/client";
 import { Controls } from "./views.tsx";
 import { startPresets } from "./presets.ts";
 import { user } from "./state.ts";
@@ -27,6 +27,25 @@ function Account() {
   );
 }
 
+/** Light, dark, or as the system has it. The server's theme remembers it in this browser. */
+function ThemeChoice() {
+  const theme = useSignal(getTheme());
+  return (
+    <select
+      aria-label="Light or dark"
+      value={theme.value}
+      onChange={(e) => {
+        theme.value = e.currentTarget.value as ReturnType<typeof getTheme>;
+        setTheme(theme.value);
+      }}
+    >
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  );
+}
+
 function App() {
   const ready = useSignal(false);
   useEffect(() => {
@@ -38,7 +57,10 @@ function App() {
         <h1>
           freq <small>FQ-1 signal synthesizer</small>
         </h1>
-        <Account />
+        <div class="controls">
+          <ThemeChoice />
+          <Account />
+        </div>
       </header>
       {ready.value ? <Controls /> : null}
       <details class="about">

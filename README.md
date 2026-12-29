@@ -7,6 +7,9 @@ A frequency synthesizer that looks like a bench instrument, built on
 Dial any frequency from 0.01 to 9999.99 Hz in steps of 0.01, choose how to hear it, and keep the
 settings you like as presets. A connected AI agent can manage your presets and tune your device.
 
+It is a vintage ivory and brass instrument in light, and a gunmetal one in dark. Colors, text size,
+padding, margins and borders follow the theme chosen on the loyal-server dashboard.
+
 It makes sound, and only sound. It does not make an electromagnetic field, it is not a medical
 device, and it claims no health effect. Preset notes say what a number is *associated with*.
 

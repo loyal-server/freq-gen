@@ -2,7 +2,18 @@ import { useEffect, useRef } from "preact/hooks";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-export type Frame = { g: CanvasRenderingContext2D; width: number; height: number; seconds: number; calm: boolean };
+/** The theme's colors for what is drawn, as they are now. */
+export type Ink = Record<"trace" | "trace2" | "trace3" | "hot" | "glow", string>;
+
+export type Frame = { g: CanvasRenderingContext2D; width: number; height: number; seconds: number; calm: boolean; ink: Ink };
+
+/** Draw with a part of a color's strength. */
+export function faint(g: CanvasRenderingContext2D, alpha: number, draw: () => void) {
+  const before = g.globalAlpha;
+  g.globalAlpha = before * alpha;
+  draw();
+  g.globalAlpha = before;
+}
 
 /** A canvas that is drawn again and again while the page is visible, sharp on any screen. */
 export function useCanvas(draw: (frame: Frame) => void) {
@@ -30,7 +41,10 @@ export function useCanvas(draw: (frame: Frame) => void) {
       const g = canvas.getContext("2d")!;
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.clearRect(0, 0, width, height);
-      latest.current({ g, width, height, seconds, calm: calm.matches });
+      const style = getComputedStyle(canvas);
+      const color = (name: string) => style.getPropertyValue(name);
+      const ink = { trace: color("--trace"), trace2: color("--trace-2"), trace3: color("--trace-3"), hot: color("--hot"), glow: color("--glow") };
+      latest.current({ g, width, height, seconds, calm: calm.matches, ink });
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
@@ -38,8 +52,10 @@ export function useCanvas(draw: (frame: Frame) => void) {
   return ref;
 }
 
-export function grid(g: CanvasRenderingContext2D, width: number, height: number) {
-  g.strokeStyle = "rgba(120, 255, 190, 0.09)";
+export function grid(g: CanvasRenderingContext2D, width: number, height: number, color: string) {
+  const before = g.globalAlpha;
+  g.globalAlpha = 0.14;
+  g.strokeStyle = color;
   g.lineWidth = 1;
   g.beginPath();
   for (let i = 1; i < 10; i++) {
@@ -51,4 +67,5 @@ export function grid(g: CanvasRenderingContext2D, width: number, height: number)
     g.lineTo(width, (height * i) / 4);
   }
   g.stroke();
+  g.globalAlpha = before;
 }
