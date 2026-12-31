@@ -3,7 +3,7 @@ import { defineApp, schema } from "loyal-server";
 export default defineApp({
   name: "freq-gen",
   version: "0.1.0",
-  roles: ["listener"],
+  roles: ["member", "staff", "admin"],
   signIn: { signUp: "open", password: true, passkeys: true, tokens: true },
   scopes: {
     "freq:read": { access: "read", description: "See your presets and what your freq device is set to" },

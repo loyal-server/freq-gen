@@ -1,7 +1,7 @@
 import { expect, test } from "loyal-server/test";
 
 test("presets are saved, replaced by name, listed and deleted", async ({ app }) => {
-  const ann = app.as("listener", "ann");
+  const ann = app.as("member", "ann");
   const made = (await ann.call("presets.save", { name: "Focus", frequency: 14.5, mode: "am" })).output!;
   expect(made.settings).toMatchObject({ frequency: 14.5, mode: "am", carrier: 200 });
   const again = (await ann.call("presets.save", { name: "focus", frequency: 15 })).output!;
@@ -15,9 +15,9 @@ test("presets are saved, replaced by name, listed and deleted", async ({ app }) 
 });
 
 test("a user's presets are their own", async ({ app }) => {
-  const bob = app.as("listener", "bob");
+  const bob = app.as("member", "bob");
   const made = (await bob.call("presets.save", { name: "Mine", frequency: 100 })).output!;
-  const cy = app.as("listener", "cy");
+  const cy = app.as("member", "cy");
   expect((await cy.call("presets.list")).output!.mine).toEqual([]);
   expect((await cy.call("presets.delete", { id: made.id })).output).toEqual({ deleted: false });
   expect((await cy.call("device.set", { preset: "Mine" })).error?.code).toBe("no_preset");
@@ -25,7 +25,7 @@ test("a user's presets are their own", async ({ app }) => {
 });
 
 test("what cannot be saved is refused", async ({ app }) => {
-  const di = app.as("listener", "di");
+  const di = app.as("member", "di");
   expect((await di.call("presets.save", { name: "Schumann", frequency: 1 })).error?.code).toBe("reserved_name");
   expect((await di.call("presets.save", { name: "   " })).error?.code).toBe("invalid_input");
   expect((await di.call("presets.save", { name: "x", frequency: 10000 })).error?.code).toBe("invalid_input");
