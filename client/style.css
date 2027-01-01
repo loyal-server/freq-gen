@@ -49,7 +49,6 @@
 body {
   margin: 0;
   min-height: 100vh;
-  padding: calc(clamp(0px, 2vw, 24px) * var(--space));
   background: var(--page);
   color: var(--ink);
   font: 0.9375rem/1.45 system-ui, sans-serif;
@@ -65,7 +64,7 @@ button { cursor: pointer; touch-action: manipulation; }
 
 .device {
   max-width: 1120px;
-  margin: 0 auto;
+  margin: calc(clamp(0px, 2vw, 24px) * var(--space)) auto;
   padding: calc(clamp(10px, 2vw, 22px) * var(--pad));
   display: grid;
   align-content: start;
@@ -79,12 +78,10 @@ button { cursor: pointer; touch-action: manipulation; }
   box-shadow: inset 0 1px 0 var(--bevel), 0 24px 60px light-dark(rgb(90 60 20 / 0.25), rgb(0 0 0 / 0.45));
 }
 
-.plate { display: flex; flex-wrap: wrap; gap: calc(8px * var(--space)); align-items: center; justify-content: space-between; padding: calc(6px * var(--pad)) calc(10px * var(--pad)); background: var(--plate); border: var(--stroke) solid var(--line); border-radius: 10px; }
-.plate h1 { font-family: var(--letter); font-size: 1.625rem; letter-spacing: 0.08em; }
-.plate h1 small { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
-.controls { display: flex; flex-wrap: wrap; gap: calc(10px * var(--space)); align-items: center; min-width: 0; }
-.account { display: flex; gap: calc(10px * var(--space)); align-items: center; min-width: 0; }
-.account a { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+/* The bar at the top is the server's, in the look of the instrument. */
+loyal-bar { --theme-header: var(--plate); }
+loyal-bar h1 { font-family: var(--letter); font-size: 1.625rem; letter-spacing: 0.08em; }
+loyal-bar h1 small { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
 
 .key {
   min-height: 44px;
@@ -253,10 +250,10 @@ input[aria-invalid="true"] { outline: 2px solid var(--hot); }
 .about p { margin-top: 8px; max-width: 70ch; }
 
 @media (max-width: 760px) {
-  body { padding: 0; }
-  .device { border-radius: 0; border: 0; min-height: 100vh; align-content: start; }
+  .device { margin: 0; border-radius: 0; border: 0; min-height: calc(100vh - var(--loyal-bar-height)); align-content: start; }
+  loyal-bar h1 small { display: none; }
   /* The frequency and the power stay in view while the rest scrolls. */
-  .top { position: sticky; top: 0; z-index: 2; margin: 0 -4px; padding: 4px; background: var(--face); border-radius: 12px; gap: calc(8px * var(--space)); }
+  .top { position: sticky; top: var(--loyal-bar-height); z-index: 2; margin: 0 -4px; padding: 4px; background: var(--face); border-radius: 12px; gap: calc(8px * var(--space)); }
   .readout { flex-basis: 100%; padding: 6px 8px; gap: calc(6px * var(--space)); }
   .digit { flex-basis: 46px; padding-inline: 4px; }
   .hz { margin-bottom: 2px; }

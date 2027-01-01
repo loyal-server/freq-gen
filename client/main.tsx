@@ -1,50 +1,12 @@
 import { render } from "preact";
 import { useSignal } from "@preact/signals";
 import { useEffect } from "preact/hooks";
-import { getTheme, getUser, isStatic, setTheme, signIn, signOut } from "loyal-server/client";
+import { getUser } from "loyal-server/client";
+import "loyal-server/ui";
 import { Controls } from "./views.tsx";
 import { startPresets } from "./presets.ts";
 import { user } from "./state.ts";
 import { startSync } from "./sync.ts";
-
-function Account() {
-  // A static page has no accounts: everything is kept in this browser.
-  if (isStatic || user.value === undefined) return null;
-  if (!user.value) {
-    return (
-      <button type="button" class="key" id="sign-in" onClick={() => signIn()}>
-        Sign in
-      </button>
-    );
-  }
-  return (
-    <span class="account">
-      <a href="/auth/account">{user.value.email}</a>
-      <button type="button" class="key" onClick={async () => (await signOut(), location.reload())}>
-        Sign out
-      </button>
-    </span>
-  );
-}
-
-/** Light, dark, or as the system has it. The server's theme remembers it in this browser. */
-function ThemeChoice() {
-  const theme = useSignal(getTheme());
-  return (
-    <select
-      aria-label="Light or dark"
-      value={theme.value}
-      onChange={(e) => {
-        theme.value = e.currentTarget.value as ReturnType<typeof getTheme>;
-        setTheme(theme.value);
-      }}
-    >
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-  );
-}
 
 function App() {
   const ready = useSignal(false);
@@ -52,16 +14,13 @@ function App() {
     ready.value = true;
   }, []);
   return (
+    <>
+    <loyal-bar name="freq">
+      <h1 slot="brand">
+        freq <small>FQ-1 signal synthesizer</small>
+      </h1>
+    </loyal-bar>
     <main class="device">
-      <header class="plate">
-        <h1>
-          freq <small>FQ-1 signal synthesizer</small>
-        </h1>
-        <div class="controls">
-          <ThemeChoice />
-          <Account />
-        </div>
-      </header>
       {ready.value ? <Controls /> : null}
       <details class="about">
         <summary>About this instrument</summary>
@@ -83,6 +42,7 @@ function App() {
         <p>On a phone, sound may stop when the screen locks, and an iPhone's silent switch can mute it.</p>
       </details>
     </main>
+    </>
   );
 }
 
